@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.reisun.cn/ai/data/schema.json",
+  "title": "StarCore AI public subscription catalog v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["dataVersion", "items"],
+  "properties": {
+    "dataVersion": { "const": 1 },
+    "items": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": { "$ref": "#/$defs/item" }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "maxLength": 80, "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "label": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "\\S" },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$"
+    },
+    "publicSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "url"],
+      "properties": {
+        "name": { "$ref": "#/$defs/label" },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 512,
+          "pattern": "^https://[a-zA-Z0-9.-]+(?:/[^?#\\s]*)?$"
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "slug", "brand", "productName", "plan", "region", "billingPeriod", "duration", "currency", "price",
+        "deliveryMethod", "eligibility", "stockStatus", "verifiedAt", "priceValidUntil", "detailUrl", "sourceType",
+        "recordType", "source", "dataVersion"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "slug": { "$ref": "#/$defs/id" },
+        "brand": { "$ref": "#/$defs/label" },
+        "productName": { "$ref": "#/$defs/label" },
+        "plan": { "$ref": "#/$defs/id" },
+        "region": {
+          "type": "string",
+          "pattern": "^(?:[A-Z]{2}|GLOBAL|MULTI|UNKNOWN)$",
+          "description": "ISO 3166-1 alpha-2 when a single country is known. GLOBAL and MULTI require evidence; UNKNOWN is explicit."
+        },
+        "billingPeriod": { "enum": ["MONTHLY", "QUARTERLY", "SEMIANNUAL", "ANNUAL", "ONE_TIME", "UNKNOWN"] },
+        "duration": {
+          "description": "Subscription term, not warranty or offer validity. Null if unknown or not applicable.",
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["unit", "amount"],
+              "properties": {
+                "unit": { "enum": ["DAY", "MONTH", "YEAR"] },
+                "amount": { "type": "integer", "minimum": 1, "maximum": 3660 }
+              }
+            }
+          ]
+        },
+        "currency": { "type": ["string", "null"], "pattern": "^[A-Z]{3}$" },
+        "price": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Integer minor currency units (for example, 11024 CNY minor units are ¥110.24). Null means no price claim."
+        },
+        "deliveryMethod": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/label" }] },
+        "eligibility": { "enum": ["STANDARD", "DISCOUNT", "FIRST_PURCHASE", "EXPIRED_RENEWAL", "ACTIVE_RENEWAL", "UNKNOWN", "NOT_APPLICABLE"] },
+        "stockStatus": { "enum": ["IN_STOCK", "OUT_OF_STOCK", "UNKNOWN", "DISCONTINUED"] },
+        "verifiedAt": { "$ref": "#/$defs/timestamp", "description": "Actual observation time, never build time." },
+        "priceValidUntil": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/timestamp" }] },
+        "detailUrl": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 512,
+          "pattern": "^https://www\\.reisun\\.cn/ai(?:/[a-z0-9-]+)*(?:#[a-z0-9-]+)?$"
+        },
+        "sourceType": { "enum": ["OFFICIAL_ENTITLEMENT", "OFFICIAL_PRICE", "THIRD_PARTY_QUOTE"] },
+        "recordType": { "enum": ["REFERENCE", "HISTORICAL"] },
+        "source": { "$ref": "#/$defs/publicSource" },
+        "dataVersion": { "const": 1 }
+      },
+      "if": { "properties": { "sourceType": { "const": "OFFICIAL_ENTITLEMENT" } } },
+      "then": {
+        "properties": {
+          "price": { "type": "null" },
+          "currency": { "type": "null" },
+          "priceValidUntil": { "type": "null" },
+          "stockStatus": { "const": "UNKNOWN" }
+        }
+      },
+      "else": { "properties": { "price": { "type": "integer" }, "currency": { "type": "string" } } }
+    }
+  }
+}
