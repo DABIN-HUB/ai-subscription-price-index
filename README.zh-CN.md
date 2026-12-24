@@ -4,6 +4,8 @@
 
 本项目提供版本化的订阅价格格式、离线验证、按日期冻结快照及同口径历史统计。首期以[星核 AI 商城商品目录](https://www.reisun.cn/ai/products)的已记录快照为来源，不另维护一份手填价格，也不把历史标价当作实时结算价。
 
+当前为开发分支，不代表已发布安装包或部署接口。参见[数据维护](docs/data-lifecycle.md)、[空目录示例](examples/README.md)、[贡献指南](CONTRIBUTING.md)、[安全报告](SECURITY.md)及[变更记录](CHANGELOG.md)。
+
 ## 快速开始
 
 使用 Python 3.11 或更新版本。激活虚拟环境后，执行：

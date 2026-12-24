@@ -4,6 +4,8 @@
 
 A versioned data contract and offline tooling for AI subscription price observations. The initial source is the reviewed storefront catalog of [StarCore AI Store](https://www.reisun.cn/ai/products), not a live checkout feed. The repository does not maintain a second manually edited price list.
 
+Development branch, not a published package or deployed API. See the [data lifecycle](docs/data-lifecycle.md), [empty example](examples/README.md), [contribution guide](CONTRIBUTING.md), [security reporting](SECURITY.md), and [changelog](CHANGELOG.md).
+
 ## Quick start
 
 Use Python 3.11 or newer. Activate a virtual environment, then run:
